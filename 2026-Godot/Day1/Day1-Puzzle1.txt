@@ -1,0 +1,5 @@
+identify the three most common IDs in the list
+multiply these IDs together to get your anwser
+
+514 = 7
+551 = 6
