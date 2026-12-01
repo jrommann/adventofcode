@@ -1,5 +1,9 @@
 identify the three most common IDs in the list
 multiply these IDs together to get your anwser
 
-514 = 7
-551 = 6
+Anwsers
+Part 1 Sample:	186276
+Part 1 Real:	51261734
+	
+Part 2 Sample:	193050
+Part 2 Real:	317759715
