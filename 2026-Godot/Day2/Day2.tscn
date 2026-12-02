@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://b3t1ma2jjjfhg"]
+
+[ext_resource type="Script" uid="uid://bhw7rkobfs0l4" path="res://Day2/Day2.gd" id="1_xk8tp"]
+[ext_resource type="Texture2D" uid="uid://co2d8yi74ysp5" path="res://Common/white.png" id="2_rod8c"]
+
+[node name="Day2" type="Control" unique_id=220318400 node_paths=PackedStringArray("tRect", "holder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xk8tp")
+tRect = NodePath("TextureRect")
+holder = NodePath("VBoxContainer/ScrollContainer/FlowContainer")
+path = "vvvvvv"
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1981074593]
+visible = false
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 10.0
+texture = ExtResource("2_rod8c")
+
+[node name="Label" type="Label" parent="TextureRect" unique_id=696554827]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=960378915]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LabelPath" type="Label" parent="VBoxContainer" unique_id=1529732598]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1000, 0)
+layout_mode = 2
+text = "Waypoints: roygbv | Path: "
+autowrap_mode = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer" unique_id=1883250440]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FlowContainer" type="FlowContainer" parent="VBoxContainer/ScrollContainer" unique_id=503165063]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

@@ -1,0 +1,16 @@
+The Elves are trying to figure out how far the robot's current program will take it.
+
+The waypoints appear in a repeating pattern of six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v).
+
+Starting at a red waypoint, what distance would the program cause the robot to travel?
+
+Path, repeating
+roygbv
+
+Program		Distance
+obbvb		16
+roygbv		11
+vbgyor		30
+vvvvvv		35
+
+Puzzel		3457	*Gold Star*
