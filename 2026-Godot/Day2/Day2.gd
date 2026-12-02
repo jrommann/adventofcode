@@ -14,6 +14,57 @@ var lastWP:String = "r"
 
 func _ready():
 	path = FileAccess.get_file_as_string(dataFile).strip_edges()
+	
+	#part 2 follow the longest path possible
+	path = build_longest_path(path)
+	
+	#part 1 just follow the path
+	travel_path(path)
+
+func build_longest_path(edit_path:String) -> String:
+	var dict:Dictionary[String, String]
+	for w in waypoints:
+		dict[w] = "".lpad(edit_path.count(w), w)
+	
+	index = 0
+	var curWP:String = waypoints[index]
+	
+	var newPath:String = ""
+	var longestDist:int = 0
+	var removeWP:String = ""
+	
+	while(edit_path.length() > 0):
+		longestDist = 0
+		for wp in edit_path:
+			var d := get_distance(curWP, wp)
+			if d > longestDist:
+				removeWP = wp
+				longestDist = d
+		
+		newPath += dict[removeWP]
+		edit_path = edit_path.replace(removeWP, "")
+		#print(edit_path)
+		#print(newPath)
+		
+		increase_index()
+		curWP = waypoints[index]
+	
+	return newPath
+
+func get_distance(startWP:String, endWP:String) -> int:
+	var d:int = 0
+	var si:int = waypoints.find(startWP)
+	var ei:int = waypoints.find(endWP)
+	if si == ei:
+		d = waypoints.length()
+	elif si < ei:
+		d = abs(ei - si)
+	else: #si > ei
+		d = abs(si-ei)
+	
+	return d
+
+func travel_path(path_to_travel):
 	%LabelPath.text += path
 	length = waypoints.length()-1
 	for c in path:
@@ -25,7 +76,8 @@ func _ready():
 		var t = create_rect()
 		set_rect(t, c, count)
 		lastWP = c
-		
+	
+	print("Distance travelled")
 	print(count)
 
 func next_waypoint(w:String, c:int) -> int:

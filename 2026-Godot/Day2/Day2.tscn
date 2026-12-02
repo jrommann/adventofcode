@@ -13,7 +13,7 @@ grow_vertical = 2
 script = ExtResource("1_xk8tp")
 tRect = NodePath("TextureRect")
 holder = NodePath("VBoxContainer/ScrollContainer/FlowContainer")
-path = "vvvvvv"
+path = "roygbvroygbvroygbv"
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1981074593]
 visible = false
