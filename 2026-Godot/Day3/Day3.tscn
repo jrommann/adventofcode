@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://dwhxq70wu8ov0"]
+
+[ext_resource type="Script" uid="uid://t73pdpxiuvvx" path="res://Day3/Day3.gd" id="1_n2dls"]
+[ext_resource type="Texture2D" uid="uid://co2d8yi74ysp5" path="res://Common/white.png" id="2_va0ve"]
+
+[node name="Day3" type="Control" unique_id=640605859 node_paths=PackedStringArray("lbl", "mapGrid", "mapTile")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_n2dls")
+mapFile = "res://Day3/Maps/103.txt"
+lbl = NodePath("VBoxContainer/Label")
+mapGrid = NodePath("VBoxContainer/ScrollContainer/GridContainer")
+mapTile = NodePath("TextureRect")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1257071231]
+visible = false
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 0
+offset_right = 50.0
+offset_bottom = 50.0
+texture = ExtResource("2_va0ve")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1940379830]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=1170359666]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer" unique_id=458017312]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GridContainer" type="GridContainer" parent="VBoxContainer/ScrollContainer" unique_id=975790134]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

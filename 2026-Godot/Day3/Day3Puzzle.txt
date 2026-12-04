@@ -1,0 +1,10 @@
+The map is a grid where each position either contains a tree (#) or
+just ground (.). Your job is to count the number of times that four trees
+occur exactly at the four corners of a grid-aligned square.
+
+Maps are in the maps folder
+1##.txt are maps with one square
+2##.txt are maps with two squares
+501.txt has 5 squares
+3001.txt has 30
+real.txt is the puzzle map
