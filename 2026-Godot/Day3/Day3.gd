@@ -18,9 +18,12 @@ var mapTiles:Array[Array] = []
 var rows:int = 0
 var cols:int = 0
 var countedSquares:int = 0
+var tileSize:float
 
 func _ready() -> void:
+	
 	build_map()
+	await get_tree().create_timer(.25).timeout
 	count_squares()
 
 #region -> build map
@@ -35,6 +38,9 @@ func build_map() -> void:
 	lbl.text = "Rows: %s Cols: %s" % [rows, cols]
 	
 	mapGrid.columns = cols
+	tileSize = 900 / cols 
+	mapTile.custom_minimum_size = Vector2(tileSize, tileSize)
+	mapTile.custom_maximum_size = Vector2(tileSize, tileSize)
 	
 	#build the map
 	for i in range(rows):
@@ -76,6 +82,7 @@ func count_squares() -> void:
 				if _is_square(rPos, cPos, sqSize):
 					countedSquares += 1
 					_hightlight(rPos, cPos, sqSize, true)
+					await get_tree().create_timer(.1).timeout
 				cPos += 1
 				#print("%s.%s" % [rPos, cPos])
 			rPos += 1

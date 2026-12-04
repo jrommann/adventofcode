@@ -7,4 +7,4 @@ Maps are in the maps folder
 2##.txt are maps with two squares
 501.txt has 5 squares
 3001.txt has 30
-real.txt is the puzzle map
+real.txt hass 427 squares

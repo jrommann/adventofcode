@@ -18,7 +18,7 @@ mapTile = NodePath("TextureRect")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1257071231]
 visible = false
-custom_minimum_size = Vector2(50, 50)
+custom_minimum_size = Vector2(2, 2)
 layout_mode = 0
 offset_right = 50.0
 offset_bottom = 50.0
