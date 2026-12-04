@@ -7,8 +7,9 @@ const TREE_CHR:String = "#"
 const GROUND_COLOR:Color = Color.SADDLE_BROWN
 const TREE_COLOR:Color = Color.DARK_GREEN
 const HIGH_COLOR:Color = Color.YELLOW
+const ROT_HIGH_COLOR:Color = Color.AQUA
 
-@export_file("*.txt") var mapFile:String
+@export_file("*.txt") var mapFiles:Array[String]
 @export var lbl:Label
 @export var mapGrid:GridContainer
 @export var mapTile:TextureRect
@@ -22,23 +23,42 @@ var tileSize:float
 
 func _ready() -> void:
 	
-	build_map()
-	await get_tree().create_timer(.25).timeout
-	count_squares()
+	for file in mapFiles:
+		reset_map()
+		await get_tree().create_timer(.25).timeout
+		build_map(file)
+		await get_tree().create_timer(.25).timeout
+		await count_squares()
+		await get_tree().create_timer(1).timeout
+		
+	lbl.text += "DONE"
+	reset_map()
+
+func reset_map() -> void:
+	countedSquares = 0
+	map.clear()
+	mapTiles.clear()
+	var nodes = mapGrid.get_children()
+	for n in nodes:
+		n.queue_free()
 
 #region -> build map
-func build_map() -> void:
+func build_map(file:String) -> void:
+	
 	#read map file and split on newline
-	var text = FileAccess.get_file_as_string(mapFile)
+	var text = FileAccess.get_file_as_string(file)
 	var lines := text.split("\n")
 	
 	#get rows and cols
 	cols = lines[0].length()
 	rows = lines.size()-1 #last is empty	
-	lbl.text = "Rows: %s Cols: %s" % [rows, cols]
+	lbl.text += "Map: %s | %s x %s" % [file.get_file(), rows, cols]
 	
+	#set the grid container cols
 	mapGrid.columns = cols
-	tileSize = 900 / cols 
+	
+	#calc how big to make the map tiles to try and fit them all on the screen
+	tileSize = 900.0 / cols 
 	mapTile.custom_minimum_size = Vector2(tileSize, tileSize)
 	mapTile.custom_maximum_size = Vector2(tileSize, tileSize)
 	
@@ -79,45 +99,80 @@ func count_squares() -> void:
 		while(rPos < rows):
 			var cPos:int = 0
 			while(cPos < cols):
-				if _is_square(rPos, cPos, sqSize):
-					countedSquares += 1
-					_hightlight(rPos, cPos, sqSize, true)
+				var rect := Rect2i(cPos, rPos, sqSize, sqSize)
+				if _is_square(rect):
+					await get_tree().create_timer(.1).timeout
+				if sqSize > 1 and _is_rotated_square(rect):
 					await get_tree().create_timer(.1).timeout
 				cPos += 1
-				#print("%s.%s" % [rPos, cPos])
 			rPos += 1
 		sqSize -= 1
+		print(sqSize)
 			
-	lbl.text += " | Total squares: %s" % countedSquares
+	lbl.text += " | Total squares: %s\n" % countedSquares
 	
-func _is_square(row:int, col:int, sqSize:int) -> bool:
+func _in_map(row:int, col:int, sqSize:int, rot:int) -> bool:
 	#check if sqaure is in the map
 	if row < 0: return false
 	if row + sqSize >= rows: return false
 	if col < 0: return false
 	if col + sqSize >= cols: return false
 	
-	#check if any corner is ground
-	if map[row][col] == GROUND: return false #top left
-	if map[row+sqSize][col+sqSize] == GROUND: return false #bot right
-	if map[row+sqSize][col] == GROUND: return false #bot left
-	if map[row][col+sqSize] == GROUND: return false #top right
+	if rot > 0:
+		if row + rot >= rows: return false
+		if row + sqSize - rot >= rows: return false
+		if col + rot >= cols: return false
+		if col + sqSize - rot >= cols: return false
 	
 	return true
-
-func _hightlight(row:int, col:int, sqSize:int, on:bool) -> void:
-	if row < 0: return
-	if row + sqSize >= rows: return
-	if col < 0: return
-	if col + sqSize >= cols: return
 	
-	if on:
-		mapTiles[row][col].modulate = HIGH_COLOR
-		mapTiles[row+sqSize][col+sqSize].modulate = HIGH_COLOR
-		mapTiles[row+sqSize][col].modulate = HIGH_COLOR
-		mapTiles[row][col+sqSize].modulate = HIGH_COLOR
+func _is_square(rect:Rect2i) -> bool:
+	var sqSize := rect.size.x
+	if not _in_map(rect.position.y, rect.position.x, sqSize, 0): return false
+	#check if any corner is ground
+	if map[rect.position.y][rect.position.x] == GROUND: return false #top left
+	if map[rect.position.y+sqSize][rect.position.x+sqSize] == GROUND: return false #bot right
+	if map[rect.position.y+sqSize][rect.position.x] == GROUND: return false #bot left
+	if map[rect.position.y][rect.position.x+sqSize] == GROUND: return false #top right
+	
+	countedSquares += 1
+	_hightlight(rect, 0)
+	
+	return true
+	
+func _is_rotated_square(rect:Rect2i) -> bool:
+	var found:bool = false
+	var sqSize := rect.size.x
+	for i in range(1, sqSize):
+		if not _in_map(rect.position.y, rect.position.x, sqSize, i): continue
+		#top left
+		if map[rect.position.y][rect.position.x+i] == GROUND: continue
+		#bot right
+		if map[rect.position.y+sqSize][rect.position.x+sqSize-i] == GROUND: continue
+		#bot left
+		if map[rect.position.y+sqSize-i][rect.position.x] == GROUND: continue
+		#top right
+		if map[rect.position.y+i][rect.position.x+sqSize] == GROUND: continue
+		
+		#got a square
+		_hightlight(rect, i)
+		
+		countedSquares += 1
+		found = true
+		
+	return found
+
+func _hightlight(rect:Rect2i, rot:int) -> void:
+	if rot == 0:
+		mapTiles[rect.position.y][rect.position.x+rot].modulate = HIGH_COLOR
+		mapTiles[rect.end.y][rect.end.x-rot].modulate = HIGH_COLOR
+		mapTiles[rect.end.y-rot][rect.position.x].modulate = HIGH_COLOR
+		mapTiles[rect.position.y+rot][rect.end.x].modulate = HIGH_COLOR
 	else:
-		pass
+		mapTiles[rect.position.y][rect.position.x+rot].modulate = ROT_HIGH_COLOR
+		mapTiles[rect.end.y][rect.end.x-rot].modulate = ROT_HIGH_COLOR
+		mapTiles[rect.end.y-rot][rect.position.x].modulate = ROT_HIGH_COLOR
+		mapTiles[rect.position.y+rot][rect.end.x].modulate = ROT_HIGH_COLOR
 
 func _print_square(sqSize:int) -> void:
 	for l in sqSize:

@@ -3,8 +3,19 @@ just ground (.). Your job is to count the number of times that four trees
 occur exactly at the four corners of a grid-aligned square.
 
 Maps are in the maps folder
-1##.txt are maps with one square
-2##.txt are maps with two squares
+
+part 1 - non rotated squares
+1##.txt has 1 square
+2##.txt has 2 squares
 501.txt has 5 squares
-3001.txt has 30
-real.txt hass 427 squares
+3001.txt has 30 squares
+
+part 2 - rotated squares
+1##.txt has 1 square
+501.txt has 5 squares
+6##.txt has 6 squares
+19601.txt has 196 squares
+
+puzzle data
+real.txt part 1 has 427 squares
+real.txt part 2 has 2675 squares
