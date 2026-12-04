@@ -1,7 +1,7 @@
 # Advent of Code 2026
 https://adventofcode.com/2026
 
-I'm doing each day's puzzle use GDScript.
+I'm doing each day's puzzle using GDScript.
 
 ## Day 1
 - p1 gold star
@@ -13,3 +13,5 @@ I'm doing each day's puzzle use GDScript.
 
 ## Day 3
 - p1 gold star
+- p2 gold star
+- this could be threaded to be much faster
