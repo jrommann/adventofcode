@@ -23,7 +23,6 @@ func _ready() -> void:
 	build_map()
 	count_squares()
 
-
 #region -> build map
 func build_map() -> void:
 	#read map file and split on newline
@@ -68,7 +67,7 @@ func _add_tile(isTree:bool) -> TextureRect:
 #region -> count the squares
 func count_squares() -> void:
 	var sqSize:int = cols
-	while(sqSize > 1):
+	while(sqSize > 0):
 		#_print_square(sqSize)
 		var rPos:int = 0
 		while(rPos < rows):
@@ -78,7 +77,7 @@ func count_squares() -> void:
 					countedSquares += 1
 					_hightlight(rPos, cPos, sqSize, true)
 				cPos += 1
-				print("%s.%s" % [rPos, cPos])
+				#print("%s.%s" % [rPos, cPos])
 			rPos += 1
 		sqSize -= 1
 			

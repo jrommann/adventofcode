@@ -4,10 +4,12 @@ https://adventofcode.com/2026
 I'm doing each day's puzzle use GDScript.
 
 ## Day 1
-- 2 gold stars
+- p1 gold star
+- p2 gold star
 
 ## Day 2
-- 2 gold stars
+- p1 gold star
+- p2 gold star
 
 ## Day 3
-- in progress
+- p1 gold star
