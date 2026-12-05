@@ -1,0 +1,30 @@
+You'll need to repair the shipping container barcodes before you can track down
+the parabolas. You go to make a list of all of the existing barcodes, but one of
+the Elves seems to have anticipated this situation and has already put together
+the list (your puzzle input) for you.
+
+Each line of text in the list represents a single barcode. Barcodes consist of an ordered list of any of six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v).
+
+roygbv
+
+Sample Barcode
+rgbrgbrgbr	= 3
+?rv			= 2
+o??v???y	= 5
+??bg?v??	= 4
+??b?????	= 1
+???			= 1
+Total = 16
+
+charges money per instruction and not based on the length of the barcode being printed. Each instruction consists of a single color
+
+you'll need to give it the shortest sequence of instructions possible
+fewest instructions you could give the barcode printer to produce rgbrgbrgbr is 3.
+
+The barcode o??v???y requires a minimum of five instructions to reproduce, such as ovyvo. These instructions would cause the barcode printer to produce ovyvoovy.
+
+The barcode ??bg?v?? requires a minimum of four instructions; one way to do this is with bvbg, producing bvbgbvbg.
+
+The barcode ??b????? requires a minimum of one instruction, b, which produces bbbbbbbb.
+
+So, in this example, the total number of instructions required to produce every barcode is 16 (3 + 2 + 5 + 4 + 1 + 1).
