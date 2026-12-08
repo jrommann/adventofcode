@@ -2,64 +2,50 @@ extends Control
 
 @export_file("*.txt") var dataFile:String
 var barCodes:Array[String] = []
+var instructions:Array[String] = []
+
+var total:int = 0
+var progress:float = 0.0
 var instructionCount:int = 0
+var successCount:int = 0
+var failureCount:int = 0
+
+signal barcode_done(count:int, success:bool)
 
 func _ready() -> void:
+	barcode_done.connect(func(count:int, success:bool): 
+
+		instructionCount += count
+		if success:
+			successCount += 1
+		else:
+			failureCount += 1
+		
+		progress = (float(successCount+failureCount)/float(total))
+
+		%SpinBoxTotal.value = instructionCount
+		%SpinBoxSuccess.value = successCount
+		%SpinBoxFailure.value = failureCount
+		%ProgressBar.value = progress
+		)
+	
 	var text = FileAccess.get_file_as_string(dataFile)
 	barCodes.append_array(text.split("\n"))
 	barCodes.pop_back() # remove emptyline
 	
-	for b in barCodes:
-		_print("-------------")
-		instructionCount += process_barcode(b.strip_edges())
-		_print("-------------")
-		_print("")
-		
-	_print("Total: %s" % instructionCount)
+	total = barCodes.size()
+	instructions.resize(total)
+	%Label4.text += str(total)
+	
+	var task_id := WorkerThreadPool.add_group_task(
+		_brute_force, barCodes.size(), -1, false, "Process barcodes")
+
 
 func _print(msg:Variant, newLine:bool = true) -> void:
 	%TextEdit.text += str(msg)
 	if newLine:
 		%TextEdit.text += "\n"
 	print(msg)
-
-func process_barcode(barcode:String) -> int:
-	var count:int = 0
-	var length:int = barcode.length()
-	var instructions:String = ""
-	_print(barcode)
-	
-	#var dict:Dictionary[String, int]
-	#
-	#for c in barcode:
-		#if dict.has(c):
-			#break
-		#if c == "?":
-			#continue
-		#count += 1
-		#dict[c] = 0
-		#instructions += c
-	#
-	## all wild cards
-	#if barcode.contains("?") == false:
-		#pass #instructions and count filled from first barcode read
-	#elif dict.size() == 0:
-		#count = 1
-		#instructions = "r"
-	#elif dict.size() == 1:
-		#count = 1
-		#instructions = dict.keys()[0]
-	#else:
-	instructions = _brute_force(barcode)
-	count = instructions.length()
-		
-	#var code := build_barcode(instructions, length)
-	#if test_barcode(barcode, code):
-	#_print("success")
-		
-	_print(instructions)
-	_print(count)
-	return count
 
 func _trim(barcode:String) -> String:
 	var code := barcode
@@ -71,62 +57,48 @@ func _trim(barcode:String) -> String:
 	
 	return code
 
-func _brute_force(barcode:String) -> String:
+func _brute_force(idx:int) -> void:
 	var validCodes:PackedStringArray
+	var barcode = barCodes[idx].strip_edges()
 	for c in barcode:
 		if validCodes.has(c):
-			break
+			continue
 		if c == "?":
 			continue
 		validCodes.append(c)
 	if validCodes.size() == 0:
 		validCodes.append("r")
 	
-	var maxCodeLength:int = max(1, _trim(barcode).length())
-	var validCodeIndex:int = 0
-	var instructions:String = ""
-	var patternFound:bool = false
-	var barcodeLength:int = barcode.length()
-	var instructionLength:int = 1
-	var lastMatch:PackedByteArray = [0]
-	var codes:PackedStringArray = ["?"]
+	var barcodeLength := barcode.length()
 	
-	while codes.size() < barcodeLength:
-		codes.append("?")
+	var toCheck := _all_combos(validCodes, barcodeLength)
 	
-	while(patternFound == false and instructionLength <= maxCodeLength):
-		instructions = ""
-		for i in instructionLength:
-			if codes[i] != "?":
-				instructions += codes[i]
-			elif barcode[i] == "?":
-				instructions += validCodes[validCodeIndex]
-			else:
-				instructions += barcode[i]
-				
-		var code = build_barcode(instructions, barcodeLength)
-		lastMatch = get_match_indexes(barcode, code)
+	for instruction in toCheck:
+		var code = build_barcode(instruction, barcodeLength)
 		if test_barcode(barcode, code):
-			_print("success")
-			return instructions
-		else:
-			_print(lastMatch)
-		
-		for i in lastMatch.size():
-			if lastMatch[i] == 1 && codes[i] == "?":
-				codes[i] = barcode[i]
-		
-		if lastMatch[instructionLength-1] == 1:
-			instructionLength += 1
-			validCodeIndex = 0
-		else:
-			validCodeIndex += 1
-			if validCodeIndex >= validCodes.size():
-				validCodeIndex = 0
-				instructionLength += 1
+			#_print("success")
+			#successCount += 1
+			instructions[idx] = instruction
+			barcode_done.emit.call_deferred(instruction.length(), true)
+			return
+			
+	#_print("failure")
+	#%TextEdit.text += barcode + "\n"
+	#failureCount += 1
+	barcode_done.emit.call_deferred(0, false)
+
+func _all_combos(codes:PackedStringArray, maxCodeLength:int) -> Array[String]:
+	var instructions:Array[String] = []
+	var current: Array[String] = [""]
+	for length in range(1, maxCodeLength + 1):
+		var next: Array[String] = []
+		for prefix in current:
+			for l in codes:
+				next.append(prefix + l)
+		instructions.append_array(next)
+		current = next
 	
-	_print("failure")
-	return ""
+	return instructions
 
 func build_barcode(instructions:String, length:int) -> String:
 	#construct new barcode from instructions
@@ -139,18 +111,7 @@ func build_barcode(instructions:String, length:int) -> String:
 	
 	return newCode
 
-func get_match_indexes(barcode:String, testcode:String) -> PackedByteArray:
-	var matches:PackedByteArray = []
-	#test code for matching
-	for i in range(barcode.length()):
-		if barcode[i] == testcode[i]:
-			matches.append(1)
-		else:
-			matches.append(0)
-	
-	return matches
-
-func test_barcode(barcode:String, testcode:String) -> bool:
+func test_barcode(barcode:String,  testcode:String) -> bool:
 	if barcode.length() != testcode.length():
 		push_error("codes are not the same length")
 		return false
@@ -164,5 +125,5 @@ func test_barcode(barcode:String, testcode:String) -> bool:
 		if barcode[i] != testcode[i]:
 			result = false
 	
-	_print("%s = %s : %s" %[testcode , barcode, result])
+	#_print("%s = %s : %s" %[testcode , barcode, result])
 	return result

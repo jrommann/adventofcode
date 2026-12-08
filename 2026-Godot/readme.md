@@ -18,5 +18,5 @@ I'm doing each day's puzzle using GDScript.
 
 
 ## Day 4
-- p1 
+- p1 gold star
 - p2 
