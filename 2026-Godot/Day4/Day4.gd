@@ -82,28 +82,27 @@ func _brute_force(barcode:String) -> String:
 	if validCodes.size() == 0:
 		validCodes.append("r")
 	
+	var maxCodeLength:int = max(1, _trim(barcode).length())
 	var validCodeIndex:int = 0
 	var instructions:String = ""
 	var patternFound:bool = false
 	var barcodeLength:int = barcode.length()
 	var instructionLength:int = 1
 	var lastMatch:PackedByteArray = [0]
-	while(patternFound == false and instructionLength < barcodeLength):
+	var codes:PackedStringArray = ["?"]
+	
+	while codes.size() < barcodeLength:
+		codes.append("?")
+	
+	while(patternFound == false and instructionLength <= maxCodeLength):
+		instructions = ""
 		for i in instructionLength:
-			if lastMatch[i] == 1:
-				continue
-			
-			var char := ""
-			if barcode[i] == "?":
-				char = validCodes[validCodeIndex]
+			if codes[i] != "?":
+				instructions += codes[i]
+			elif barcode[i] == "?":
+				instructions += validCodes[validCodeIndex]
 			else:
-				char = barcode[i]
-			
-			var ri := instructions.find("?")
-			if ri == -1:
-				instructions += char
-			else:
-				instructions[ri] = char
+				instructions += barcode[i]
 				
 		var code = build_barcode(instructions, barcodeLength)
 		lastMatch = get_match_indexes(barcode, code)
@@ -113,25 +112,18 @@ func _brute_force(barcode:String) -> String:
 		else:
 			_print(lastMatch)
 		
-		var firstMatch:int = -1
-		#var newnstructions = ""
-		for i in validCodes.size():
-			instructions += "?"
-			if lastMatch[i] == 1:
-				instructions[i] = validCodes[validCodeIndex]
-				if firstMatch == -1:
-					firstMatch = i
-
-		if firstMatch == -1:
-			instructions == ""
-		else:
-			instructionLength += 1
+		for i in lastMatch.size():
+			if lastMatch[i] == 1 && codes[i] == "?":
+				codes[i] = barcode[i]
 		
-		validCodeIndex += 1
-		if validCodeIndex >= validCodes.size():
+		if lastMatch[instructionLength-1] == 1:
+			instructionLength += 1
 			validCodeIndex = 0
-			instructionLength += 1
-		
+		else:
+			validCodeIndex += 1
+			if validCodeIndex >= validCodes.size():
+				validCodeIndex = 0
+				instructionLength += 1
 	
 	_print("failure")
 	return ""
