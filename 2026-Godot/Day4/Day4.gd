@@ -1,5 +1,6 @@
 extends Control
 
+@export var isPart2:bool = false
 @export_file("*.txt") var dataFile:String
 var barCodes:Array[String] = []
 var instructions:Array[String] = []
@@ -13,6 +14,7 @@ var failureCount:int = 0
 signal barcode_done(count:int, success:bool)
 
 func _ready() -> void:
+	#region update ui
 	barcode_done.connect(func(count:int, success:bool): 
 
 		instructionCount += count
@@ -28,16 +30,23 @@ func _ready() -> void:
 		%SpinBoxFailure.value = failureCount
 		%ProgressBar.value = progress
 		)
+	#endregion
 	
 	var text = FileAccess.get_file_as_string(dataFile)
-	barCodes.append_array(text.split("\n"))
-	barCodes.pop_back() # remove emptyline
+	if isPart2:
+		barCodes.append(text.replace("\n", ""))
+	else:
+		barCodes.append_array(text.split("\n"))
+		barCodes.pop_back() # remove emptyline
 	
 	total = barCodes.size()
 	instructions.resize(total)
 	%Label4.text += str(total)
 	
-	var task_id := WorkerThreadPool.add_group_task(
+	if isPart2:
+		_brute_force(0)
+	else:
+		WorkerThreadPool.add_group_task(
 		_brute_force, barCodes.size(), -1, false, "Process barcodes")
 
 
