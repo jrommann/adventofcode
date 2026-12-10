@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="2026-Godot"
-run/main_scene="uid://bn12kmfdink66"
+run/main_scene="uid://k4vbsfyfi1qo"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

@@ -1,0 +1,25 @@
+List the numbers you can create with three btn presses
+
+[A]		= append A to displayed value
+[*A] 	= multiplies the displayed value by A
+[/A] 	= divides the displayed value by A, rounded down
+[A->B] 	= replaces all instances of A in the displayed value with B
+[oct]	= replaces the displayed value with the digits of its octal representation
+[bksp] 	= removes the rightmost digit of the displayed value
+
+
+# Part 1
+
+every number that they can reach with at most three button presses
+(starting from the screen displaying 0)
+
+The sum of all of these numbers (counting each distinct number only once)
+sample = 4268
+part 1 = 26904
+
+# Part 2
+
+
+
+sample = 4268
+part 2 = 
