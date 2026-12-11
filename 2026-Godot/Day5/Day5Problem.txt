@@ -19,7 +19,12 @@ part 1 = 26904
 
 # Part 2
 
+every combo possible
+display is limited to 4 digits
+any op that would make it go over 4 is a no op
 
+sample = 
+35332647
+21534000
 
-sample = 4268
 part 2 = 

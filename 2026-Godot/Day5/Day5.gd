@@ -2,7 +2,6 @@ extends Control
 
 @export_file("*Data*.txt") var dataFile:String
 @export var max_btn_presses:int = 3
-@export var num_loops:int = 3
 
 enum Operation
 {
@@ -80,15 +79,17 @@ func _ready() -> void:
 	
 	_print("Pressing Btns")
 	_print("-------------")
-	operations = _allCombos(btns.keys(), max_btn_presses)
-	for o in operations:
-		_execute(o)
+	#operations = 
+	_allCombos(btns.keys(), max_btn_presses)
+	#for o in operations:
+		#_execute(o)
 	
 	var keys = output.keys()
 	keys.sort()
 	var total:int = 0
+	
 	for k in keys:
-		_print("%s = %s" % [k, output[k]])
+		#_print("%s = %s" % [k, output[k]])
 		total += k
 	
 	_print("-------------")
@@ -107,7 +108,7 @@ func _read_btns(text:String) -> void:
 
 	
 func _allCombos(keys:Array[String], keyPress:int) -> Array[String]:
-	var combos:Array[String] = []
+	#var combos:Array[String] = []
 	var current: Array[String] = [""]
 		
 	for length in range(1, keyPress + 1):
@@ -115,13 +116,14 @@ func _allCombos(keys:Array[String], keyPress:int) -> Array[String]:
 		for prefix in current:
 			for l in keys:
 				next.append(prefix + " " + l)
-		combos.append_array(next)
+		#combos.append_array(next)
 		current = next
+		for cmd in current:
+			_execute(cmd)
 	
-	return combos
+	return []#combos
 
 func _execute(cmds:String) -> void:
-	
 	var split := cmds.split(" ")
 	var out:String = "0"
 	for s in split:
@@ -130,7 +132,9 @@ func _execute(cmds:String) -> void:
 			continue
 		
 		if btns.has(b):
-			out = btns[b].exec(out)
+			var t := btns[b].exec(out)
+			if t.length() < 5:
+				out = t
 		else:
 			_print(b + " not found")
 	

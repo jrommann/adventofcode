@@ -10,7 +10,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lokh7")
-dataFile = "res://Day5/Day5Data.txt"
+dataFile = "res://Day5/Day5SampleData.txt"
+max_btn_presses = 9
 
 [node name="TextEdit" type="TextEdit" parent="." unique_id=1264619802]
 unique_name_in_owner = true
